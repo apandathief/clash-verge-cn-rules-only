@@ -12,8 +12,10 @@
 //   - 许可证：MIT
 // ============================================================================
 
-// ★★★ 用户自定义直连 IP（CIDR 格式）★★★
+// ★★★ 用户自定义直连 IP（CIDR 格式，支持 IPv4 / IPv6）★★★
 const directIPs = [
+  "127.0.0.0/8",             // 本机回环地址（包含 127.0.0.1）
+  "::1/128",                 // IPv6 本机回环地址
   "192.168.1.0/24",          // 常见路由器局域网段
   "192.168.0.0/16",          // 所有 192.168.x.x 地址
   "100.64.0.0/10",           // Tailscale 默认 IP 段
@@ -23,6 +25,7 @@ const directIPs = [
 
 // ★★★ 用户自定义直连域名 ★★★
 const directDomains = [
+  "+.localhost",             // 本机回环域名（localhost 及 *.localhost）
   "+.local",                 // mDNS 本地域名
   "+.lan",                   // 局域网域名后缀
 ];
@@ -183,7 +186,7 @@ function main(config) {
   config["rules"] = [
     // ===== 用户自定义直连规则 =====
     ...directDomains.map(domain => `DOMAIN-SUFFIX,${domain.replace(/^\+\./, "")},DIRECT`),
-    ...directIPs.map(ip => `IP-CIDR,${ip},DIRECT,no-resolve`),
+    ...directIPs.map(ip => `${ip.includes(":") ? "IP-CIDR6" : "IP-CIDR"},${ip},DIRECT,no-resolve`),
 
     // ===== Google / Play / reCAPTCHA 前置代理链路 =====
     ...forceProxyDomains.map(domain => `DOMAIN-SUFFIX,${domain},${primaryGroup}`),

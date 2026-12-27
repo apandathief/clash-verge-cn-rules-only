@@ -8,7 +8,7 @@
 
 - **不新增、不修改代理组**：完全保留原订阅的 `proxy-groups`，界面保持清爽。
 - **自动适配主策略组**：自动识别订阅中第一个 `select` 策略组（排除 `GLOBAL`），切换不同订阅无需手动改组名。
-- **国内直连优先**：内置常见局域网、Tailscale、中国大陆域名/IP 及常用软件直连规则。
+- **国内直连优先**：内置本机回环（`localhost` / `127.0.0.0/8` / `::1`）、常见局域网、Tailscale、中国大陆域名/IP 及常用软件直连规则。
 - **默认开启广告拦截**：`reject-domain` 默认走向 `REJECT`，并指定通过主代理组拉取更新，避免 8.3 MB 大规则集直连 jsDelivr 超时。
 - **Apple / iCloud 直连**：`apple-direct` 与 `icloud-domain` 默认走 `DIRECT`。
 - **Google / AI / Telegram 走代理**：对 Google Play、reCAPTCHA、`googleapis.cn` 等易误伤域名做前置代理兜底，AI 与 Telegram 规则走主策略组。
@@ -29,6 +29,8 @@
 
 ```javascript
 const directIPs = [
+  "127.0.0.0/8", // 本机回环（包含 127.0.0.1）
+  "::1/128", // IPv6 本机回环
   "192.168.1.0/24",
   "192.168.0.0/16",
   "100.64.0.0/10", // Tailscale
@@ -37,6 +39,7 @@ const directIPs = [
 ];
 
 const directDomains = [
+  "+.localhost",
   "+.local",
   "+.lan",
 ];
